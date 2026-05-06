@@ -1,0 +1,171 @@
+1
+from math import isqrt
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import fetch_california_housing
+
+data = fetch_california_housing(as_frame=True)
+housing_df = data.frame
+
+numerical_features = housing_df.select_dtypes(include=[np.number]).columns
+
+plt.figure(figsize=(15, 10))
+for i, feature in enumerate(numerical_features):
+  plt.subplot(3,3,i+1)
+  sns.histplot(housing_df[feature], kde=True, bins = 30, color='blue')
+  plt.title(f'Distribution of {feature}')
+
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(15, 10))
+for i, feature in enumerate(numerical_features):
+  plt.subplot(3,3,i+1)
+  sns.boxplot(x=housing_df[feature],color='orange')
+  plt.title(f'Box Plot of{feature}')
+
+plt.tight_layout()
+plt.show()
+
+print("Outliers Detection:")
+outliers_summary = {}
+
+for feature in numerical_features:
+  Q1 = housing_df[feature].quantile(0.25)
+  Q3 = housing_df[feature].quantile(0.75)
+  IQR = Q3-Q1
+  lower_bound = Q1 - 1.5 * IQR
+  upper_bound = Q3 + 1.5 * IQR
+
+  outliers = housing_df[(housing_df[feature] < lower_bound)|(housing_df[feature] > upper_bound)]
+
+  outliers_summary[feature] = len(outliers)
+  print(f"{feature}: {len(outliers)} outliers")
+
+print("\nDataset summary")
+print(housing_df.describe())
+
+2
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_california_housing
+california_data = fetch_california_housing(as_frame=True)
+data = california_data.frame
+correlation_matrix = data.corr()
+plt.figure(figsize=(10,8))
+sns.heatmap(correlation_matrix, annot=True, cmap='BuPu', fmt='.2f', linewidths=1.5)
+plt.title('Correlation Matrix of California Housing Features')
+plt.show()
+sns.pairplot(data, diag_kind='kde', plot_kws={'alpha':0.5})
+plt.suptitle('Pair Plot of California Housing Features', y=1.02)
+plt.show()
+
+3
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+
+iris=load_iris()
+data=iris.data
+target=iris.target
+label_names=iris.target_names
+#converting into dataframes
+iris_df=pd.DataFrame(data,columns=iris.feature_names)#columns are features
+pca=PCA(n_components=2)
+data_reduced=pca.fit_transform(data) #converting from 4 to 2 dimenstion fits all the data as oer required thats is 2
+reduced_df=pd.DataFrame(data_reduced,columns=['PC1','PC2'])
+reduced_df['target']=target
+#plotting graph
+plt.figure(figsize=(10,15))
+colors=['r','g','b']
+for i, target in enumerate(np.unique(target)):
+  plt.scatter(reduced_df[reduced_df['target']==target]['PC1'],
+              reduced_df[reduced_df['target']==target]['PC2'],
+              c=colors[i],label=label_names[i])
+plt.title('PCA on Iris Dataset')
+plt.xlabel('PC 1')
+plt.ylabel('PC 2')
+plt.legend()
+plt.grid()
+plt.show()
+
+4.
+import pandas as pd
+import numpy as np
+data = pd.read_csv('/enjoysport.csv')
+attribute = np.array(data)[:,:-1]
+target = np.array(data)[:,-1]
+print("Training data: \n")
+print(data)
+def train(att,tar):
+  for i,val in enumerate(tar):
+    if val=='yes':
+      specific_h = att[i].copy()
+      break
+  for i,val in enumerate(att):
+    if tar[i]=='yes':
+      for x in range(len(specific_h)):
+        if val[x] != specific_h[x]:
+          specific_h[x] = '?'
+        else:
+          pass
+  return specific_h
+print("\n")
+print(train(attribute,target))
+
+from google.colab import drive
+drive.mount('/content/drive')
+
+5.
+import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+
+data = np.random.rand(100).reshape(-1, 1)
+
+labels= np.array(["Class1" if x <= 0.5 else "Class2" for x in data[:50]])
+
+train_data, train_labels = data[:50], labels
+test_data = data[50:]
+
+k_values = [1, 2, 3, 4, 5, 20, 30]
+for k in k_values:
+  knn = KNeighborsClassifier(n_neighbors=k)
+  knn.fit(train_data, train_labels)
+  predictions = knn.predict(test_data)
+  print(f"Results for k={k}:")
+  print(predictions, "\n")
+
+6.
+import numpy as np
+import matplotlib.pyplot as plt
+from statsmodels.nonparametric.kernel_regression import KernelReg
+
+np.random.seed(42)
+
+X = np.linspace(0, 2*np.pi, 100)
+y = np.sin(X) + 0.1 * np.random.randn(100)
+
+model = KernelReg(y, X, 'c')
+
+x_test = np.linspace(0, 2*np.pi, 200)
+y_pred, _ = model.fit(x_test)
+
+plt.figure(figsize=(10, 6))
+plt.scatter(X, y, color='red', edgecolor='black', s=60, alpha=0.7, label="Training Data")
+plt.plot(x_test, y_pred, color='blue', linewidth=3, label="LWR Fit (tau=0.5)")
+
+plt.title("Locally Weighted Regression", fontsize=16, fontweight='bold')
+plt.xlabel("X")
+plt.ylabel("y")
+
+plt.legend(frameon=True)
+plt.tight_layout()
+plt.show()
+
+
